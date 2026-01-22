@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LipRead AI - Real-Time Lip Reading Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --text-color: #334155;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --lip-color: #ec4899;
+            --lip-secondary: #db2777;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            color: var(--lip-color);
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--lip-color);
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, var(--lip-color), var(--lip-secondary));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3);
+        }
+        
+        .cta-button.secondary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+        
+        .cta-button.secondary:hover {
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+        
+        .cta-button.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+        
+        .cta-button.danger:hover {
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="%23ffffff" opacity="0.1"/></svg>');
+            background-size: cover;
+        }
+        
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-text h1 {
+            font-size: 3.5rem;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--lip-color), var(--dark-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-text p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+        
+        .hero-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .hero-image img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 8px solid white;
+        }
+        
+        /* Live Lip Reading Section */
+        .live-lip-reading {
+            padding: 100px 0;
+            background-color: white;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            color: var(--dark-color);
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--lip-color), var(--primary-color));
+            border-radius: 2px;
+        }
+        
+        .lip-reading-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .camera-visualization-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .camera-visualization-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .camera-section {
+            background-color: #1e293b;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #334155;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .camera-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .camera-feed {
+            width: 100%;
+            height: 320px;
+            background-color: #0f172a;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #cameraVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        
+        .camera-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .camera-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--lip-color);
+        }
+        
+        .camera-status {
+            font-size: 1rem;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+        }
+        
+        .status-indicator.active {
+            background-color: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Lip Analysis Panel */
+        .analysis-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .analysis-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .analysis-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .analysis-card h3 i {
+            color: var(--lip-color);
+        }
+        
+        .text-output {
+            width: 100%;
+            min-height: 180px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            overflow-y: auto;
+            font-weight: 500;
+        }
+        
+        .output-placeholder {
+            color: #94a3b8;
+            font-style: italic;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .output-text {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .output-time {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-right: 10px;
+        }
+        
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--lip-color);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        /* Lip Visualization */
+        .lip-visualization-container {
+            margin-top: 30px;
+        }
+        
+        .lip-canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        #lipCanvas {
+            background-color: white;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .viseme-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .viseme-item {
+            padding: 8px 15px;
+            background-color: #fdf2f8;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--lip-secondary);
+            border: 1px solid #fbcfe8;
+        }
+        
+        .viseme-item.active {
+            background-color: var(--lip-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.2);
+        }
+        
+        /* Controls */
+        .controls-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        /* How It Works Section */
+        .how-it-works {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .step {
+            background-color: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .step:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .step-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 4rem;
+            font-weight: 800;
+            color: #f1f5f9;
+            z-index: 0;
+        }
+        
+        .step-icon {
+            background: linear-gradient(135deg, var(--lip-color), var(--lip-secondary));
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.2);
+        }
+        
+        .step h3 {
+            font-size: 1.7rem;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 80px 0 30px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-logo i {
+            color: var(--lip-color);
+        }
+        
+        .footer-links h3, .footer-contact h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: white;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--lip-color);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1100px) {
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .hero-text h1 {
+                font-size: 2.8rem;
+            }
+            
+            .steps {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                padding: 25px;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+                gap: 20px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero-text h1 {
+                font-size: 2.4rem;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            .controls-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls-section button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .viseme-display {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .lip-reading-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <i class="fas fa-lips logo-icon"></i>
+                    <span>LipRead AI</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="#live-lip-reading"><i class="fas fa-play-circle"></i> Live Lip Reading</a></li>
+                    <li><a href="#how-it-works"><i class="fas fa-cogs"></i> How It Works</a></li>
+                    <li><a href="#accessibility"><i class="fas fa-universal-access"></i> Accessibility</a></li>
+                    <li><a href="#research"><i class="fas fa-flask"></i> Research</a></li>
+                </ul>
+                
+                <button class="cta-button" id="startReadingBtn">
+                    <i class="fas fa-play"></i> Start Lip Reading
+                </button>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>AI Lip-Reading Assistant</h1>
+                    <p>Revolutionizing communication for the deaf and hard-of-hearing community through real-time visual speech recognition. Convert lip movements into accurate text with cutting-edge AI technology.</p>
+                    <button class="cta-button" id="heroStartBtn">
+                        <i class="fas fa-video"></i> Start Lip Reading Now
+                    </button>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="AI Lip Reading Technology">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Lip Reading Section -->
+    <section id="live-lip-reading" class="live-lip-reading">
+        <div class="container">
+            <h2 class="section-title">Real-Time Lip Reading</h2>
+            
+            <div class="lip-reading-container">
+                <div class="camera-visualization-grid">
+                    <!-- Camera Section -->
+                    <div class="camera-section">
+                        <div class="camera-header">
+                            <h3><i class="fas fa-video"></i> Live Camera Feed</h3>
+                            <div class="camera-status">
+                                <div class="status-indicator" id="statusIndicator"></div>
+                                <span id="cameraStatusText">Camera Ready</span>
+                            </div>
+                        </div>
+                        
+                        <div class="camera-feed">
+                            <video id="cameraVideo" autoplay playsinline></video>
+                            <div class="camera-placeholder" id="cameraPlaceholder">
+                                <i class="fas fa-lips camera-icon"></i>
+                                <h3>Lip Reading Camera</h3>
+                                <p>Position your face clearly in frame</p>
+                                <p>Speak naturally for accurate detection</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Panel -->
+                    <div class="analysis-panel">
+                        <div class="analysis-card">
+                            <h3><i class="fas fa-comment-alt"></i> Real-Time Transcription</h3>
+                            <div class="text-output" id="textOutput">
+                                <div class="output-placeholder">
+                                    <i class="fas fa-microphone-alt" style="font-size: 2rem; margin-bottom: 15px; color: #cbd5e1;"></i>
+                                    <p>Lip reading transcription will appear here</p>
+                                    <p>Start the camera and begin speaking</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="wordCount">0</div>
+                                    <div class="stat-label">Words Detected</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="confidenceLevel">--%</div>
+                                    <div class="stat-label">Accuracy</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="visemeCount">0</div>
+                                    <div class="stat-label">Visemes Detected</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-card">
+                            <h3><i class="fas fa-chart-line"></i> Lip Movement Analysis</h3>
+                            <div class="lip-canvas-container">
+                                <canvas id="lipCanvas" width="350" height="180"></canvas>
+                            </div>
+                            
+                            <div class="viseme-display" id="visemeDisplay">
+                                <!-- Viseme items will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controls -->
+                <div class="controls-section">
+                    <button class="cta-button secondary" id="startCameraBtn">
+                        <i class="fas fa-video"></i> Start Camera & Lip Reading
+                    </button>
+                    <button class="cta-button danger" id="stopCameraBtn" disabled>
+                        <i class="fas fa-stop"></i> Stop Lip Reading
+                    </button>
+                    <button class="cta-button" id="clearTextBtn">
+                        <i class="fas fa-eraser"></i> Clear Transcription
+                    </button>
+                    <button class="cta-button secondary" id="samplePhrasesBtn">
+                        <i class="fas fa-magic"></i> Try Example Phrases
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How LipRead AI Works</h2>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3>Visual Speech Capture</h3>
+                    <p>Our advanced computer vision system tracks 68 facial landmarks in real-time, focusing on lip shape, tongue position, and jaw movement to capture every nuance of visual speech.</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>AI Processing & Analysis</h3>
+                    <p>Deep neural networks analyze the visual data, converting mouth movements into phonetic components (visemes) and interpreting them within linguistic and contextual frameworks.</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h3>Real-Time Translation</h3>
+                    <p>The system converts detected visemes into words and sentences, applying language models for contextual accuracy, and displays the transcription in real-time with confidence scoring.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                        <i class="fas fa-lips"></i> LipRead AI
+                    </div>
+                    <p>Transforming visual communication into accessible text through cutting-edge AI technology. Empowering the deaf and hard-of-hearing community worldwide.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#live-lip-reading"><i class="fas fa-arrow-right"></i> Live Lip Reading</a></li>
+                        <li><a href="#how-it-works"><i class="fas fa-arrow-right"></i> Technology</a></li>
+                        <li><a href="#accessibility"><i class="fas fa-arrow-right"></i> Accessibility Features</a></li>
+                        <li><a href="#research"><i class="fas fa-arrow-right"></i> Research Papers</a></li>
+                        <li><a href="#privacy"><i class="fas fa-arrow-right"></i> Privacy & Security</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-contact">
+                    <h3>Contact & Support</h3>
+                    <p><i class="fas fa-envelope"></i> support@lipreadai.com</p>
+                    <p><i class="fas fa-phone"></i> Accessibility Hotline: +1 (800) 123-4567</p>
+                    <p><i class="fas fa-globe"></i> Available in 15+ languages</p>
+                    <p><i class="fas fa-clock"></i> 24/7 Technical Support</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 LipRead AI. All rights reserved. | Committed to accessible communication technology.</p>
+                <p style="margin-top: 10px;">This interface demonstrates real-time lip reading simulation. In production, this would integrate with trained ML models for accurate visual speech recognition.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const cameraVideo = document.getElementById('cameraVideo');
+        const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+        const cameraStatusText = document.getElementById('cameraStatusText');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const textOutput = document.getElementById('textOutput');
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+        const clearTextBtn = document.getElementById('clearTextBtn');
+        const samplePhrasesBtn = document.getElementById('samplePhrasesBtn');
+        const heroStartBtn = document.getElementById('heroStartBtn');
+        const startReadingBtn = document.getElementById('startReadingBtn');
+        const wordCount = document.getElementById('wordCount');
+        const confidenceLevel = document.getElementById('confidenceLevel');
+        const visemeCount = document.getElementById('visemeCount');
+        const lipCanvas = document.getElementById('lipCanvas');
+        const visemeDisplay = document.getElementById('visemeDisplay');
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        
+        // Variables
+        let stream = null;
+        let isCameraOn = false;
+        let animationId = null;
+        let ctx = lipCanvas.getContext('2d');
+        let mouthOpenness = 0;
+        let mouthWidth = 0.5;
+        let lipRoundness = 0.5;
+        let detectionInterval = null;
+        let currentViseme = null;
+        let detectedWords = 0;
+        let detectedVisemes = 0;
+        
+        // Phoneme/Viseme mapping for lip reading
+        const visemes = [
+            { id: 'PP', name: 'P/B/M', color: '#ec4899', shape: 'closed' },
+            { id: 'FF', name: 'F/V', color: '#8b5cf6', shape: 'teeth' },
+            { id: 'TH', name: 'TH', color: '#0ea5e9', shape: 'tongue' },
+            { id: 'DD', name: 'D/T/N', color: '#10b981', shape: 'tip' },
+            { id: 'KK', name: 'K/G/NG', color: '#f59e0b', shape: 'back' },
+            { id: 'CH', name: 'CH/JH', color: '#ef4444', shape: 'round' },
+            { id: 'SS', name: 'S/Z', color: '#6366f1', shape: 'wide' },
+            { id: 'NN', name: 'N', color: '#14b8a6', shape: 'mid' },
+            { id: 'RR', name: 'R', color: '#f97316', shape: 'round' },
+            { id: 'AA', name: 'AA/AO', color: '#d946ef', shape: 'open' },
+            { id: 'IH', name: 'IH/EH', color: '#84cc16', shape: 'relaxed' },
+            { id: 'OH', name: 'OH', color: '#f43f5e', shape: 'round' },
+            { id: 'UU', name: 'UW/UH', color: '#3b82f6', shape: 'tight' }
+        ];
+        
+        // Common phrases for lip reading
+        const commonPhrases = [
+            "Hello, how are you today?",
+            "Nice to meet you",
+            "What is your name?",
+            "Can you please repeat that?",
+            "I need some help please",
+            "Thank you very much",
+            "Good morning everyone",
+            "How can I assist you?",
+            "Please speak more slowly",
+            "I understand what you're saying",
+            "The weather is beautiful today",
+            "Would you like some water?",
+            "This technology is amazing",
+            "Accessibility matters to everyone",
+            "Visual speech recognition"
+        ];
+        
+        // Initialize viseme display
+        function initVisemeDisplay() {
+            visemes.forEach(viseme => {
+                const visemeElement = document.createElement('div');
+                visemeElement.className = 'viseme-item';
+                visemeElement.id = `viseme-${viseme.id}`;
+                visemeElement.textContent = viseme.name;
+                visemeElement.style.borderColor = viseme.color;
+                visemeDisplay.appendChild(visemeElement);
+            });
+        }
+        
+        // Update active viseme
+        function updateActiveViseme(visemeId) {
+            // Remove active class from all
+            document.querySelectorAll('.viseme-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to current
+            if (visemeId) {
+                const activeViseme = document.getElementById(`viseme-${visemeId}`);
+                if (activeViseme) {
+                    activeViseme.classList.add('active');
+                    activeViseme.style.backgroundColor = visemes.find(v => v.id === visemeId).color;
+                }
+            }
+        }
+        
+        // Start camera function
+        async function startCamera() {
+            try {
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user',
+                        frameRate: { ideal: 30 }
+                    },
+                    audio: false
+                });
+                
+                // Display camera stream
+                cameraVideo.srcObject = stream;
+                cameraPlaceholder.style.display = 'none';
+                cameraVideo.style.display = 'block';
+                
+                // Update UI
+                isCameraOn = true;
+                startCameraBtn.disabled = true;
+                stopCameraBtn.disabled = false;
+                cameraStatusText.textContent = 'Lip Reading Active';
+                statusIndicator.className = 'status-indicator active';
+                
+                // Start lip movement visualization
+                startLipVisualization();
+                
+                // Start lip reading simulation
+                startLipReadingSimulation();
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                cameraStatusText.textContent = 'Camera Access Required';
+                statusIndicator.style.backgroundColor = '#ef4444';
+                
+                // Fallback mode
+                cameraPlaceholder.innerHTML = `
+                    <i class="fas fa-exclamation-triangle camera-icon" style="color:#ef4444;"></i>
+                    <h3>Camera Access Needed</h3>
+                    <p>Please enable camera access for live lip reading</p>
+                    <p>Running in simulation mode</p>
+                `;
+                cameraPlaceholder.style.display = 'flex';
+                
+                // Start simulation anyway
+                startLipVisualization();
+                startLipReadingSimulation();
+            }
+        }
+        
+        // Stop camera function
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            // Update UI
+            isCameraOn = false;
+            cameraVideo.srcObject = null;
+            cameraVideo.style.display = 'none';
+            cameraPlaceholder.style.display = 'flex';
+            cameraPlaceholder.innerHTML = `
+                <i class="fas fa-lips camera-icon"></i>
+                <h3>Lip Reading Camera</h3>
+                <p>Position your face clearly in frame</p>
+                <p>Speak naturally for accurate detection</p>
+            `;
+            startCameraBtn.disabled = false;
+            stopCameraBtn.disabled = true;
+            cameraStatusText.textContent = 'Camera Ready';
+            statusIndicator.className = 'status-indicator';
+            statusIndicator.style.backgroundColor = '';
+            
+            // Stop animations
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, lipCanvas.width, lipCanvas.height);
+            updateActiveViseme(null);
+        }
+        
+        // Start lip reading simulation
+        function startLipReadingSimulation() {
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+            }
+            
+            // Simulate real-time lip reading detection
+            detectionInterval = setInterval(() => {
+                if (!isCameraOn) return;
+                
+                // Randomly detect phrases with realistic timing
+                if (Math.random() > 0.7) {
+                    simulatePhraseDetection();
+                }
+                
+                // Update viseme detection
+                simulateVisemeDetection();
+                
+            }, 2000);
+        }
+        
+        // Simulate phrase detection
+        function simulatePhraseDetection() {
+            const phrase = commonPhrases[Math.floor(Math.random() * commonPhrases.length)];
+            const confidence = Math.floor(Math.random() * 15) + 80; // 80-95%
+            addTranscription(phrase, confidence);
+            
+            // Update word count
+            const words = phrase.split(' ').length;
+            detectedWords += words;
+            wordCount.textContent = detectedWords;
+            
+            // Update viseme count
+            detectedVisemes += phrase.length * 0.7; // Approximate visemes
+            visemeCount.textContent = Math.round(detectedVisemes);
+        }
+        
+        // Simulate viseme detection
+        function simulateVisemeDetection() {
+            const randomViseme = visemes[Math.floor(Math.random() * visemes.length)];
+            currentViseme = randomViseme.id;
+            updateActiveViseme(currentViseme);
+            
+            // Update mouth parameters for visualization
+            switch (randomViseme.shape) {
+                case 'closed':
+                    mouthOpenness = 0.1;
+                    mouthWidth = 0.6;
+                    lipRoundness = 0.3;
+                    break;
+                case 'teeth':
+                    mouthOpenness = 0.3;
+                    mouthWidth = 0.5;
+                    lipRoundness = 0.2;
+                    break;
+                case 'open':
+                    mouthOpenness = 0.8;
+                    mouthWidth = 0.7;
+                    lipRoundness = 0.6;
+                    break;
+                case 'round':
+                    mouthOpenness = 0.4;
+                    mouthWidth = 0.5;
+                    lipRoundness = 0.9;
+                    break;
+                default:
+                    mouthOpenness = 0.4 + 0.3 * Math.sin(Date.now() / 600);
+                    mouthWidth = 0.5 + 0.2 * Math.sin(Date.now() / 800);
+                    lipRoundness = 0.5 + 0.3 * Math.sin(Date.now() / 1000);
+            }
+        }
+        
+        // Add transcription to output
+        function addTranscription(text, confidence) {
+            // Remove placeholder if present
+            if (textOutput.querySelector('.output-placeholder')) {
+                textOutput.innerHTML = '';
+            }
+            
+            // Create text element
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            
+            const textElement = document.createElement('div');
+            textElement.className = 'output-text';
+            textElement.innerHTML = `
+                <span class="output-time">${timeString}</span>
+                <strong>"${text}"</strong>
+                <span style="font-size: 0.9rem; color: #10b981; margin-left: 10px;">
+                    (${confidence}% confidence)
+                </span>
+            `;
+            
+            // Add to output with animation
+            textOutput.prepend(textElement);
+            
+            // Update confidence display
+            confidenceLevel.textContent = `${confidence}%`;
+            
+            // Auto-scroll
+            textOutput.scrollTop = 0;
+        }
+        
+        // Clear transcription
+        function clearTranscription() {
+            textOutput.innerHTML = `
+                <div class="output-placeholder">
+                    <i class="fas fa-microphone-alt" style="font-size: 2rem; margin-bottom: 15px; color: #cbd5e1;"></i>
+                    <p>Lip reading transcription will appear here</p>
+                    <p>Start the camera and begin speaking</p>
+                </div>
+            `;
+            wordCount.textContent = '0';
+            confidenceLevel.textContent = '--%';
+            visemeCount.textContent = '0';
+            detectedWords = 0;
+            detectedVisemes = 0;
+        }
+        
+        // Start lip visualization
+        function startLipVisualization() {
+            // Clear canvas
+            ctx.clearRect(0, 0, lipCanvas.width, lipCanvas.height);
+            
+            function animate() {
+                // Clear canvas
+                ctx.clearRect(0, 0, lipCanvas.width, lipCanvas.height);
+                
+                // Draw advanced mouth visualization
+                drawAdvancedMouth();
+                
+                // Continue animation
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+        
+        // Draw advanced mouth visualization
+        function drawAdvancedMouth() {
+            const centerX = lipCanvas.width / 2;
+            const centerY = lipCanvas.height / 2;
+            
+            // Add natural movement variation
+            const time = Date.now() / 1000;
+            const breathVariation = 0.1 * Math.sin(time * 1.5);
+            const speechVariation = 0.2 * Math.sin(time * 5);
+            
+            // Dynamic mouth parameters
+            const dynamicOpenness = Math.max(0.1, mouthOpenness + speechVariation + breathVariation);
+            const dynamicWidth = mouthWidth + 0.1 * Math.sin(time * 3);
+            
+            // Draw mouth outline with gradient
+            const gradient = ctx.createLinearGradient(0, 0, lipCanvas.width, 0);
+            gradient.addColorStop(0, currentViseme ? visemes.find(v => v.id === currentViseme).color : '#ec4899');
+            gradient.addColorStop(1, '#8b5cf6');
+            
+            // Outer mouth (lips)
+            ctx.beginPath();
+            ctx.ellipse(
+                centerX, 
+                centerY, 
+                100 * dynamicWidth, 
+                50 * (1 + dynamicOpenness), 
+                0, 0, Math.PI * 2
+            );
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Lip fill with opacity
+            ctx.beginPath();
+            ctx.ellipse(
+                centerX, 
+                centerY, 
+                95 * dynamicWidth, 
+                45 * (1 + dynamicOpenness * 0.9), 
+                0, 0, Math.PI * 2
+            );
+            ctx.fillStyle = currentViseme ? `${visemes.find(v => v.id === currentViseme).color}40` : '#ec489940';
+            ctx.fill();
+            
+            // Inner mouth (oral cavity)
+            ctx.beginPath();
+            ctx.ellipse(
+                centerX, 
+                centerY + 5, 
+                80 * dynamicWidth * lipRoundness, 
+                35 * dynamicOpenness, 
+                0, 0, Math.PI * 2
+            );
+            
+            // Gradient for oral cavity
+            const innerGradient = ctx.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, 50
+            );
+            innerGradient.addColorStop(0, dynamicOpenness > 0.5 ? '#ef4444' : '#f87171');
+            innerGradient.addColorStop(1, dynamicOpenness > 0.5 ? '#dc2626' : '#ef4444');
+            
+            ctx.fillStyle = innerGradient;
+            ctx.fill();
+            
+            // Teeth when mouth is open
+            if (dynamicOpenness > 0.3) {
+                const toothHeight = 8;
+                const toothWidth = 12;
+                const teethCount = Math.floor(80 * dynamicWidth / toothWidth);
+                
+                for (let i = 0; i < teethCount; i++) {
+                    const toothX = centerX - (teethCount * toothWidth) / 2 + i * toothWidth + toothWidth/2;
+                    
+                    // Upper teeth
+                    ctx.beginPath();
+                    ctx.roundRect(toothX - toothWidth/2, centerY - 30, toothWidth-2, toothHeight, 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    
+                    // Lower teeth
+                    ctx.beginPath();
+                    ctx.roundRect(toothX - toothWidth/2, centerY + 30 - toothHeight, toothWidth-2, toothHeight, 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+            
+            // Draw tongue when mouth is open
+            if (dynamicOpenness > 0.4 && Math.random() > 0.5) {
+                ctx.beginPath();
+                ctx.ellipse(
+                    centerX, 
+                    centerY + 15, 
+                    25 * lipRoundness, 
+                    10, 
+                    0, 0, Math.PI * 2
+                );
+                ctx.fillStyle = '#fb7185';
+                ctx.fill();
+            }
+            
+            // Draw label
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Live Lip Analysis', centerX, 30);
+            
+            // Draw status
+            ctx.font = '13px Arial';
+            ctx.fillStyle = '#64748b';
+            const status = currentViseme ? 
+                `Detecting: ${visemes.find(v => v.id === currentViseme).name}` : 
+                (dynamicOpenness > 0.3 ? 'Speech Detected' : 'Ready for Speech');
+            ctx.fillText(status, centerX, lipCanvas.height - 15);
+        }
+        
+        // Try example phrases
+        function tryExamplePhrases() {
+            if (!isCameraOn) {
+                // Start camera first
+                startCamera();
+                setTimeout(() => {
+                    addExamplePhrases();
+                }, 1000);
+            } else {
+                addExamplePhrases();
+            }
+        }
+        
+        function addExamplePhrases() {
+            // Clear existing
+            clearTranscription();
+            
+            // Add 4 example phrases with delay
+            const examplePhrases = [
+                "Hello, welcome to LipRead AI",
+                "This technology converts lip movements to text",
+                "It helps deaf and hard-of-hearing individuals",
+                "Speak clearly facing the camera for best results"
+            ];
+            
+            examplePhrases.forEach((phrase, index) => {
+                setTimeout(() => {
+                    const confidence = 85 + Math.floor(Math.random() * 10);
+                    addTranscription(phrase, confidence);
+                    
+                    // Update counts
+                    detectedWords += phrase.split(' ').length;
+                    detectedVisemes += phrase.length * 0.7;
+                    wordCount.textContent = detectedWords;
+                    visemeCount.textContent = Math.round(detectedVisemes);
+                }, index * 1500);
+            });
+        }
+        
+        // Event Listeners
+        startCameraBtn.addEventListener('click', startCamera);
+        stopCameraBtn.addEventListener('click', stopCamera);
+        clearTextBtn.addEventListener('click', clearTranscription);
+        samplePhrasesBtn.addEventListener('click', tryExamplePhrases);
+        heroStartBtn.addEventListener('click', () => {
+            document.querySelector('#live-lip-reading').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(startCamera, 500);
+        });
+        startReadingBtn.addEventListener('click', () => {
+            document.querySelector('#live-lip-reading').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(startCamera, 500);
+        });
+        
+        // Mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+        
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    navLinks.classList.remove('active');
+                }
+            });
+        });
+        
+        // Initialize
+        window.addEventListener('load', () => {
+            // Initialize viseme display
+            initVisemeDisplay();
+            
+            // Check browser support
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                startCameraBtn.disabled = true;
+                startCameraBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Browser Not Supported';
+                cameraStatusText.textContent = 'Update Browser for Live Lip Reading';
+            }
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
